@@ -132,7 +132,3 @@ A documentação completa do projeto (regras de negócio, requisitos, diagramas,
 ## Contribuindo
  
 Projeto pessoal em fase inicial. Sugestões e correções são bem-vindas por *issue* ou *pull request*.
- 
-
- 
->>>>>>> b50dc1c5a7877384576348c0823f021d64579fa8
