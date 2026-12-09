@@ -7,6 +7,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
+import { SessaoProvider } from '@/src/contexts/SessaoContext';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -23,10 +24,12 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="login" />
-        <Stack.Screen name="(app)" />
-      </Stack>
+      <SessaoProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="login" />
+          <Stack.Screen name="(app)" />
+        </Stack>
+      </SessaoProvider>
       <PortalHost />
     </ThemeProvider>
   );
