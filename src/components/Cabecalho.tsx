@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 
-type Props = { titulo: string; subtitulo?: string; voltarPara?: string };
+type Props = { titulo: string; subtitulo?: string; voltarPara?: string; acao?: ReactNode };
 
-export function Cabecalho({ titulo, subtitulo, voltarPara }: Props) {
+export function Cabecalho({ titulo, subtitulo, voltarPara, acao }: Props) {
   const router = useRouter();
   return (
     <View className="border-b border-border bg-card px-5 pb-4 pt-14">
@@ -18,10 +19,15 @@ export function Cabecalho({ titulo, subtitulo, voltarPara }: Props) {
           <Text className="font-semibold text-primary">‹ {voltarPara}</Text>
         </Pressable>
       ) : null}
-      <Text className="text-2xl font-semibold">{titulo}</Text>
-      {subtitulo ? (
-        <Text className="mt-1 text-sm text-muted-foreground">{subtitulo}</Text>
-      ) : null}
+      <View className="flex-row items-center justify-between">
+        <View className="flex-1 pr-3">
+          <Text className="text-2xl font-semibold">{titulo}</Text>
+          {subtitulo ? (
+            <Text className="mt-1 text-sm text-muted-foreground">{subtitulo}</Text>
+          ) : null}
+        </View>
+        {acao}
+      </View>
     </View>
   );
 }

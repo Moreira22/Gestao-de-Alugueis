@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import * as auth from '@/src/services/authService';
 import type { ResultadoLogin } from '@/src/services/authService';
+import { usuariosRepository } from '@/src/repositories/usuariosRepository';
 
 type Estado = 'carregando' | 'semSenha' | 'deslogado' | 'logado';
 type ResultadoBiometria = 'ok' | 'indisponivel' | 'cancelado' | 'nao_logado';
 
 type Sessao = {
   estado: Estado;
+  usuarioId: string | null;
   biometria: { disponivel: boolean; ativa: boolean };
   criarSenha: (senha: string) => Promise<void>;
   entrar: (senha: string) => Promise<ResultadoLogin>;
@@ -22,7 +24,9 @@ const SessaoContext = createContext<Sessao | null>(null);
 export function SessaoProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<Estado>('carregando');
   const [biometria, setBiometria] = useState({ disponivel: false, ativa: false });
+  const [usuarioId, setUsuarioId] = useState<string | null>(null);
 
+  // Ao abrir o app: descobre se já existe senha e se a biometria está disponível
   useEffect(() => {
     (async () => {
       try {
@@ -38,6 +42,21 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       }
     })();
   }, []);
+
+  // Ao entrar: garante a linha do usuário no banco e guarda o id
+  useEffect(() => {
+    if (estado !== 'logado') {
+      setUsuarioId(null);
+      return;
+    }
+    (async () => {
+      const id = await auth.usuarioIdAtual();
+      if (id) {
+        await usuariosRepository.garantir(id);
+        setUsuarioId(id);
+      }
+    })();
+  }, [estado]);
 
   async function criarSenha(senha: string) {
     await auth.criarSenha(senha);
@@ -75,6 +94,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const valor: Sessao = {
     estado,
+    usuarioId,
     biometria,
     criarSenha,
     entrar,
