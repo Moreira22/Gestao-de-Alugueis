@@ -29,6 +29,21 @@ export const comprovantesRepository = {
       .orderBy(desc(comprovantes.dataReferencia), desc(comprovantes.atualizadoEm));
   },
 
+  async obter(usuarioId: string, id: string) {
+    const [linha] = await db
+      .select()
+      .from(comprovantes)
+      .where(
+        and(
+          eq(comprovantes.id, id),
+          eq(comprovantes.usuarioId, usuarioId),
+          isNull(comprovantes.excluidoEm)
+        )
+      )
+      .limit(1);
+    return linha ?? null;
+  },
+
   async criar(usuarioId: string, dados: NovoComprovante) {
     await db.insert(comprovantes).values({
       id: novoId(),
@@ -36,5 +51,22 @@ export const comprovantesRepository = {
       ...dados,
       atualizadoEm: agora(),
     });
+  },
+
+  // RF23
+  async alterarStatus(usuarioId: string, id: string, status: StatusComprovante) {
+    await db
+      .update(comprovantes)
+      .set({ status, atualizadoEm: agora() })
+      .where(and(eq(comprovantes.id, id), eq(comprovantes.usuarioId, usuarioId)));
+  },
+
+  // RF24 (exclusão lógica, RN06)
+  async excluir(usuarioId: string, id: string) {
+    const t = agora();
+    await db
+      .update(comprovantes)
+      .set({ excluidoEm: t, atualizadoEm: t })
+      .where(and(eq(comprovantes.id, id), eq(comprovantes.usuarioId, usuarioId)));
   },
 };

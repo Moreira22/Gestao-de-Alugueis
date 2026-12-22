@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Crypto from 'expo-crypto';
 
 export const LIMITE_BYTES = 20 * 1024 * 1024; // RN13: 20 MB
@@ -46,6 +47,13 @@ export function validarArquivo(a: ArquivoEscolhido): string | null {
   return null;
 }
 
+// RNF11: reduz a foto para JPG com 80% de qualidade
+async function comprimirFoto(uri: string) {
+  const imagem = await ImageManipulator.manipulate(uri).renderAsync();
+  const resultado = await imagem.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+  return resultado.uri;
+}
+
 // RN07: comprovantes/{usuario_id}/{imovel_id}/{inquilino_id}/{nome-unico}
 // Devolve o caminho RELATIVO, que é o que vai para o banco.
 export async function copiarParaPasta(
@@ -57,8 +65,19 @@ export async function copiarParaPasta(
   const pasta = new Directory(Paths.document, RAIZ, usuarioId, imovelId, inquilinoId);
   if (!pasta.exists) pasta.create({ intermediates: true });
 
-  const nome = `${Date.now()}-${Crypto.randomUUID().slice(0, 8)}.${extensaoDoArquivo(a)}`;
-  await new File(a.uri).copy(new File(pasta, nome));
+  let origem = a.uri;
+  let extensao = extensaoDoArquivo(a);
+  if (a.tipo === 'foto') {
+    try {
+      origem = await comprimirFoto(a.uri);
+      extensao = 'jpg';
+    } catch {
+      // se a compressão falhar, guarda a foto original
+    }
+  }
+
+  const nome = `${Date.now()}-${Crypto.randomUUID().slice(0, 8)}.${extensao}`;
+  await new File(origem).copy(new File(pasta, nome));
   return `${RAIZ}/${usuarioId}/${imovelId}/${inquilinoId}/${nome}`;
 }
 
@@ -71,7 +90,6 @@ export function removerArquivo(caminhoRelativo: string) {
   }
 }
 
-// Usado na Sprint 4 (visualizar)
 export function arquivoDoComprovante(caminhoRelativo: string) {
   return new File(Paths.document, caminhoRelativo);
 }

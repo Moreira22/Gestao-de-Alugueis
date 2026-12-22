@@ -97,7 +97,7 @@ export default function ComprovantesDoInquilino() {
               subtitulo={`${item.tipo === 'pdf' ? 'PDF' : 'Foto'} · ${dataCurta(item.atualizadoEm)}`}
               direita={<Selo texto={ROTULO[item.status]} tom={TOM[item.status]} />}
               // Na Sprint 4 isso abre a visualização
-              onPress={() => {}}
+              onPress={() => router.push({ pathname: '/comprovante/[id]', params: { id: item.id } })}
             />
           )}
         />
