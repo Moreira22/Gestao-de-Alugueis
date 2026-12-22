@@ -71,7 +71,7 @@ export default function InquilinosDoImovel() {
                 <Selo texto={item.atrasado ? 'Atrasado' : 'Em dia'} tom={item.atrasado ? 'erro' : 'ok'} />
               }
               // Na Sprint 3 isso abre a lista de comprovantes
-              onPress={() => Alert.alert('Em breve', 'Os comprovantes entram na Sprint 3.')}
+              onPress={() => router.push({ pathname: '/inquilino/[id]', params: { id: item.id } })}
               onLongPress={() => menu(item)}
             />
           )}

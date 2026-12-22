@@ -12,6 +12,7 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="novo-imovel" options={{ presentation: 'modal' }} />
       <Stack.Screen name="novo-inquilino" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="novo-comprovante" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }

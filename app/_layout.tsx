@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { db } from '@/src/db/client';
 import migrations from '@/src/db/migrations/migrations';
 import { SessaoProvider } from '@/src/contexts/SessaoContext';
+import { criarPastaBase } from '@/src/services/arquivosService';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -26,6 +27,16 @@ export default function RootLayout() {
   useEffect(() => {
     setColorScheme('light');
   }, []);
+
+  // RF25: cria a pasta base de comprovantes na primeira abertura
+  useEffect(() => {
+    if (!success) return;
+    try {
+      criarPastaBase();
+    } catch (e) {
+      console.warn('Não foi possível criar a pasta de comprovantes', e);
+    }
+  }, [success]);
 
   if (error) {
     return (
