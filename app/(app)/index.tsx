@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import { useSessao } from '@/src/contexts/SessaoContext';
 import { useImoveis, type ImovelResumo } from '@/src/hooks/useImoveis';
 import { pedirExclusaoImovel } from '@/src/services/exclusaoService';
 import { plural, tituloImovel } from '@/src/utils/texto';
+import { Esqueleto } from '@/src/components/Esqueleto';
 
 export default function MeusImoveis() {
   const router = useRouter();
@@ -58,9 +60,9 @@ export default function MeusImoveis() {
       </View>
 
       {carregando ? (
-        <ActivityIndicator className="mt-10" />
+        <Esqueleto />
       ) : erro ? (
-        <EstadoVazio mensagem={erro} />
+        <EstadoVazio mensagem={erro} acaoRotulo="Tentar de novo" onAcao={recarregar} />
       ) : (
         <FlatList
           data={itens}

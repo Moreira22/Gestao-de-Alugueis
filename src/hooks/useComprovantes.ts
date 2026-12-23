@@ -17,7 +17,12 @@ export function useComprovantes(inquilinoId: string) {
     if (!usuarioId) return;
     try {
       setErro('');
-      setItens(await comprovantesRepository.listarPorInquilino(usuarioId, inquilinoId));
+      const inicio = Date.now();
+      const lista = await comprovantesRepository.listarPorInquilino(usuarioId, inquilinoId);
+      setItens(lista);
+      if (__DEV__) {
+        console.log(`[perf] ${lista.length} comprovantes carregados em ${Date.now() - inicio} ms`);
+      }
     } catch {
       setErro('Não foi possível carregar os comprovantes.');
     } finally {

@@ -11,6 +11,7 @@ import { useInquilinos, type InquilinoResumo } from '@/src/hooks/useInquilinos';
 import { imoveisRepository } from '@/src/repositories/imoveisRepository';
 import { pedirExclusaoInquilino } from '@/src/services/exclusaoService';
 import { tituloImovel } from '@/src/utils/texto';
+import { Esqueleto } from '@/src/components/Esqueleto';
 
 type Imovel = Awaited<ReturnType<typeof imoveisRepository.obter>>;
 
@@ -53,9 +54,9 @@ export default function InquilinosDoImovel() {
       <View className="h-4" />
 
       {carregando ? (
-        <ActivityIndicator className="mt-10" />
+        <Esqueleto />
       ) : erro ? (
-        <EstadoVazio mensagem={erro} />
+        <EstadoVazio mensagem={erro} acaoRotulo="Tentar de novo" onAcao={recarregar} />
       ) : (
         <FlatList
           data={itens}

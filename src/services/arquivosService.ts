@@ -90,6 +90,17 @@ export function removerArquivo(caminhoRelativo: string) {
   }
 }
 
+
+// Apaga uma pasta inteira de comprovantes (ex.: a de um imóvel ou de um inquilino)
+export function removerPasta(...partes: string[]) {
+  try {
+    const pasta = new Directory(Paths.document, RAIZ, ...partes);
+    if (pasta.exists) pasta.delete();
+  } catch {
+    // pasta já não existe: nada a fazer
+  }
+}
+
 export function arquivoDoComprovante(caminhoRelativo: string) {
   return new File(Paths.document, caminhoRelativo);
 }

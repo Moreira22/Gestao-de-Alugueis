@@ -1,19 +1,20 @@
-import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { Cabecalho } from '@/src/components/Cabecalho';
 import { useSessao } from '@/src/contexts/SessaoContext';
+import { apagarDadosDeTeste, gerarDadosDeTeste } from '@/src/dev/dadosDeTeste';
 import {
-  aplicarBackup,
-  escolherArquivoDeBackup,
-  exportarBackup,
-  lerBackup,
+    aplicarBackup,
+    escolherArquivoDeBackup,
+    exportarBackup,
+    lerBackup,
 } from '@/src/services/backupService';
 import { dataCurta } from '@/src/utils/datas';
 import { plural } from '@/src/utils/texto';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Alert, Pressable, View } from 'react-native';
 
 type Ocupado = 'exportando' | 'importando' | null;
 
@@ -39,8 +40,7 @@ function Linha(props: { rotulo: string; onPress: () => void; desativada?: boolea
       onPress={props.onPress}
       className={`min-h-[52px] flex-row items-center justify-between rounded-[14px] border border-border bg-card px-4 ${
         props.desativada ? 'opacity-50' : ''
-      }`}
-    >
+      }`}>
       <Text>{props.rotulo}</Text>
       <Text className="text-muted-foreground">›</Text>
     </Pressable>
@@ -80,6 +80,20 @@ export default function Configuracoes() {
     } finally {
       setOcupado(null);
     }
+  }
+  async function gerarTeste() {
+    if (!usuarioId) return;
+    const r = await gerarDadosDeTeste(usuarioId, 1000);
+    Alert.alert(
+      'Dados de teste',
+      r.ok ? 'Criados: "Casa TESTE" com 1 inquilino e 1.000 comprovantes.' : r.erro
+    );
+  }
+
+  async function apagarTeste() {
+    if (!usuarioId) return;
+    await apagarDadosDeTeste(usuarioId);
+    Alert.alert('Dados de teste', 'Dados de teste apagados.');
   }
 
   async function importar() {
@@ -131,6 +145,15 @@ export default function Configuracoes() {
     }
   }
 
+  {
+    __DEV__ ? (
+      <>
+        <Linha rotulo="[Teste] Gerar 1.000 comprovantes" onPress={gerarTeste} />
+        <Linha rotulo="[Teste] Apagar dados de teste" onPress={apagarTeste} />
+      </>
+    ) : null;
+    }
+    
   function sairDoApp() {
     sair();
     router.replace('/login');

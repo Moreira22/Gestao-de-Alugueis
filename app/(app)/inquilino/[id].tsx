@@ -1,8 +1,6 @@
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Cabecalho } from '@/src/components/Cabecalho';
+import { Esqueleto } from '@/src/components/Esqueleto';
 import { EstadoVazio } from '@/src/components/EstadoVazio';
 import { ItemCard } from '@/src/components/ItemCard';
 import { Selo } from '@/src/components/Selo';
@@ -14,6 +12,9 @@ import { escolherDaGaleria, escolherPdf, tirarFoto } from '@/src/services/anexos
 import type { ArquivoEscolhido } from '@/src/services/arquivosService';
 import { dataCurta, rotuloMes } from '@/src/utils/datas';
 import { tituloImovel } from '@/src/utils/texto';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { FlatList, Pressable, View } from 'react-native';
 
 const ROTULO = { pago: 'Pago', pendente: 'Pendente', atrasado: 'Atrasado' } as const;
 const TOM = { pago: 'ok', pendente: 'aviso', atrasado: 'erro' } as const;
@@ -24,8 +25,7 @@ function BotaoAnexo(props: { icone: string; rotulo: string; onPress: () => void 
       accessibilityRole="button"
       accessibilityLabel={props.rotulo}
       onPress={props.onPress}
-      className="min-h-[64px] flex-1 items-center justify-center gap-1 rounded-[14px] border border-primary bg-card active:opacity-80"
-    >
+      className="min-h-[64px] flex-1 items-center justify-center gap-1 rounded-[14px] border border-primary bg-card active:opacity-80">
       <Text className="text-xl">{props.icone}</Text>
       <Text className="text-[13px] font-semibold">{props.rotulo}</Text>
     </Pressable>
@@ -38,7 +38,7 @@ export default function ComprovantesDoInquilino() {
   const { usuarioId } = useSessao();
   const [nome, setNome] = useState('Inquilino');
   const [imovelRotulo, setImovelRotulo] = useState('Inquilinos');
-  const { itens, carregando, erro } = useComprovantes(id);
+  const { itens, carregando, erro, recarregar } = useComprovantes(id);
 
   useFocusEffect(
     useCallback(() => {
@@ -79,14 +79,18 @@ export default function ComprovantesDoInquilino() {
       </View>
 
       {carregando ? (
-        <ActivityIndicator className="mt-10" />
+        <Esqueleto />
       ) : erro ? (
-        <EstadoVazio mensagem={erro} />
+        <EstadoVazio mensagem={erro} acaoRotulo="Tentar de novo" onAcao={recarregar} />
       ) : (
         <FlatList
           data={itens}
           keyExtractor={(c) => c.id}
           contentContainerStyle={{ paddingBottom: 40 }}
+          initialNumToRender={12}
+          maxToRenderPerBatch={12}
+          windowSize={7}
+          removeClippedSubviews
           ListEmptyComponent={
             <EstadoVazio mensagem="Nenhum comprovante ainda. Use Foto, Galeria ou PDF para adicionar." />
           }
@@ -97,7 +101,9 @@ export default function ComprovantesDoInquilino() {
               subtitulo={`${item.tipo === 'pdf' ? 'PDF' : 'Foto'} · ${dataCurta(item.atualizadoEm)}`}
               direita={<Selo texto={ROTULO[item.status]} tom={TOM[item.status]} />}
               // Na Sprint 4 isso abre a visualização
-              onPress={() => router.push({ pathname: '/comprovante/[id]', params: { id: item.id } })}
+              onPress={() =>
+                router.push({ pathname: '/comprovante/[id]', params: { id: item.id } })
+              }
             />
           )}
         />
